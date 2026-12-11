@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAS Kita — Mesin Pencari Kode Akun</title>
+  <meta name="description" content="Mesin Pencari Kode Akun Bagan Akun Standar (Kas dan Akrual) yang cepat dan dapat digunakan secara luring.">
+
+  <!-- PWA & Icons -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#182026">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BAS Kita">
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+
+  <!-- Editorial & Technical Fonts (non-blocking with clean system fallback offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+  <!-- MASTHEAD -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a href="/" class="brand" id="brandHome" aria-label="BAS Kita — Beranda">
+        <img src="/icons/favicon.svg" alt="" class="brand-mark" width="38" height="38">
+        <div class="brand-copy">
+          <h1 class="brand-name">BAS Kita</h1>
+          <p class="brand-tagline">Mesin Pencari Kode Akun</p>
+        </div>
+      </a>
+
+      <nav class="masthead-actions" aria-label="Tindakan utilitas">
+        <button type="button" class="btn-utility" id="btnRef" title="Sumber regulasi Bagan Akun Standar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+          </svg>
+          <span>Referensi</span>
+        </button>
+        <button type="button" class="btn-utility btn-utility-primary" id="btnInstall" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Pasang Aplikasi</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- QUERY WORKBENCH -->
+    <section class="workbench" aria-label="Pencarian kode akun">
+      <form id="searchForm" class="query-grid" autocomplete="off">
+        <div class="field field-kode">
+          <label for="inputKode">Kode Akun</label>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="inputKode"
+              name="kode"
+              inputmode="numeric"
+              maxlength="12"
+              placeholder="Contoh: 521211 atau 521.211"
+              aria-describedby="hintKode"
+            >
+            <button type="button" class="input-clear" data-clear="inputKode" aria-label="Hapus kode akun" hidden>&times;</button>
+          </div>
+          <span class="field-hint" id="hintKode">Awalan kode, tanda titik diabaikan otomatis</span>
+        </div>
+
+        <div class="field field-kata">
+          <label for="inputKata">Kata Kunci / Uraian</label>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="inputKata"
+              name="q"
+              placeholder="Contoh: tunjangan guru pppk, sewa gedung..."
+              aria-describedby="hintKata"
+            >
+            <kbd class="kbd-hint" id="kbdSlash" aria-hidden="true">/</kbd>
+            <button type="button" class="input-clear" data-clear="inputKata" aria-label="Hapus kata kunci" hidden>&times;</button>
+          </div>
+          <span class="field-hint" id="hintKata">Mendukung multi-kata di uraian, penjelasan, dan grup</span>
+        </div>
+
+        <div class="field field-db">
+          <label for="selectDB">Basis Database</label>
+          <select id="selectDB" name="db">
+            <option value="both">Kas dan Akrual</option>
+            <option value="kas">Kas (Lampiran I)</option>
+            <option value="akrual">Akrual</option>
+          </select>
+        </div>
+
+        <div class="field field-grup">
+          <label for="selectGrup">Grup Akun</label>
+          <select id="selectGrup" name="grup">
+            <option value="">Semua Grup</option>
+          </select>
+        </div>
+      </form>
+
+      <div class="toolbar-divider"></div>
+
+      <div class="filter-bar">
+        <div class="level-control" role="group" aria-label="Filter level digit akun">
+          <span class="control-label">Level</span>
+          <div class="segmented" id="levelTabs">
+            <button type="button" class="seg-btn" data-level="all">Semua</button>
+            <button type="button" class="seg-btn" data-level="1">1</button>
+            <button type="button" class="seg-btn" data-level="2">2</button>
+            <button type="button" class="seg-btn" data-level="3">3</button>
+            <button type="button" class="seg-btn" data-level="4">4</button>
+            <button type="button" class="seg-btn" data-level="5">5</button>
+            <button type="button" class="seg-btn active" data-level="6">6 digit</button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="status-select-wrap">
+            <label for="selectStatus" class="control-label">Status</label>
+            <select id="selectStatus" name="status" class="compact-select">
+              <option value="all">Semua Status</option>
+              <option value="active">Aktif Saja</option>
+              <option value="nw">Baru 2025</option>
+              <option value="rv">Diperbarui 2025</option>
+              <option value="x">Nonaktif</option>
+            </select>
+          </div>
+
+          <div class="action-buttons">
+            <button type="button" class="btn-primary" id="btnSearch">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <span>Cari</span>
+            </button>
+            <button type="button" class="btn-secondary" id="btnReset">Reset</button>
+            <button type="button" class="btn-secondary" id="btnExport" title="Ekspor hasil filter saat ini ke CSV">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS LEDGER BAR -->
+    <section class="ledger-bar" id="statsBar" hidden aria-live="polite">
+      <div class="ledger-metrics">
+        <span class="metric metric-total" id="statTotal"></span>
+        <span class="metric-sep" aria-hidden="true"></span>
+        <span class="metric metric-kas" id="statKas"><span class="dot dot-kas"></span><span class="metric-val"></span></span>
+        <span class="metric metric-akrual" id="statAkrual"><span class="dot dot-akrual"></span><span class="metric-val"></span></span>
+      </div>
+      <div class="ledger-note" id="statInfo"></div>
+    </section>
+
+    <!-- LOADING / RESULTS -->
+    <div class="loading-state" id="loadingState" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Memuat indeks Bagan Akun Standar...</span>
+    </div>
+
+    <section class="results-grid" id="resultsGrid" aria-label="Hasil pencarian akun"></section>
+  </main>
+
+  <!-- COLOPHON FOOTER -->
+  <footer class="colophon">
+    <div class="colophon-inner">
+      <div class="colophon-left">
+        <strong>2026 - PEERMAN</strong>
+        <span class="colophon-sep" aria-hidden="true">&middot;</span>
+        <span>BAS Kita &mdash; Mesin Pencari Kode Akun</span>
+      </div>
+      <div class="colophon-right" id="footerCount"></div>
+    </div>
+  </footer>
+
+  <!-- REFERENSI MODAL -->
+  <div id="refOverlay" class="modal-overlay" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="refTitle">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">DOKUMEN SUMBER</p>
+          <h2 id="refTitle">Referensi Data &mdash; BAS Kita</h2>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseRef" aria-label="Tutup jendela referensi">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Struktur kodefikasi segmen akun pada mesin pencari ini disusun mengacu pada regulasi Bagan Akun Standar berikut:</p>
+        <ol class="ref-list" id="refList">
+          <li><strong>KEPDIRJEN Nomor <code>KEP-311/PB/2021</code></strong> tentang Kodefikasi Segmen Akun pada Bagan Akun Standar</li>
+          <li><strong>KEPDIRJEN Nomor <code>KEP-291/PB/2022</code></strong> tentang Pemutakhiran Kodefikasi Segmen pada Bagan Akun Standar</li>
+          <li>Penyampaian Pemutakhiran Akun Penerimaan Pembayaran Sewa Rumah Dinas/Negara <code>S-7/PB/PB.6/2025</code></li>
+          <li>Pemutakhiran Akun Pembayaran Tunjangan Profesi Guru bagi PPPK <code>S-203/PB/2025</code></li>
+          <li>Pemutakhiran Akun Belanja Imbalan Kerja pada Transaksi BLU</li>
+          <li>Pemutakhiran Akun Utang/Piutang Transfer ke Daerah</li>
+        </ol>
+        <div class="modal-foot">
+          <span>2026 - PEERMAN</span>
+          <span class="modal-tip">Tip: klik kode akun untuk menyalin, atau klik hierarki untuk menelusuri induk akun.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS INSTALL MODAL -->
+  <div id="iosInstallOverlay" class="modal-overlay" hidden>
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="iosTitle">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">INSTALASI PERANGKAT</p>
+          <h2 id="iosTitle">Pasang BAS Kita di iPhone / iPad</h2>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseIos" aria-label="Tutup panduan instalasi">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ol class="ref-list">
+          <li>Buka halaman ini menggunakan browser <strong>Safari</strong>.</li>
+          <li>Ketuk tombol <strong>Bagikan (Share)</strong> pada bilah navigasi Safari.</li>
+          <li>Pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.</li>
+          <li>Ketuk <strong>Tambah</strong> di pojok kanan atas untuk menyimpan aplikasi.</li>
+        </ol>
+        <button type="button" class="btn-primary btn-full" id="btnOkIos">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COPY TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
